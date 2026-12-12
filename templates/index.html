@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Network Intrusion Detection</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+           <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>AI-Based Network Intrusion Detection System</h1>
+
+        <p class="subtitle">
+            Detect malicious network traffic using Machine Learning
+        </p>
+
+        <div class="upload-box">
+
+            <h2>Upload Network Traffic Dataset</h2>
+
+            <form action="/predict"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <input type="file"
+                       name="file"
+                       accept=".csv"
+                       required>
+
+                <button type="submit">
+                    Analyze Network Traffic
+                </button>
+
+            </form>
+
+        </div>
+
+        {% if total is defined %}
+
+        <div class="results">
+
+            <h2>Analysis Results</h2>
+
+            <div class="cards">
+
+                <div class="card">
+                    <h3>Total Records</h3>
+                    <p>{{ total }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>Normal Traffic</h3>
+                    <p>{{ benign }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>Attack Traffic</h3>
+                    <p>{{ attacks }}</p>
+                </div>
+
+            </div>
+
+            <!-- Pie Chart -->
+            <div class="chart-box">
+                <h2>Traffic Analysis</h2>
+                <canvas id="trafficChart"></canvas>
+            </div>
+
+            <script>
+                const benign = {{ benign }};
+                const attacks = {{ attacks }};
+
+                new Chart(document.getElementById('trafficChart'), {
+                    type: 'pie',
+                    data: {
+                        labels: ['Normal Traffic', 'Attack Traffic'],
+                        datasets: [{
+                            data: [benign, attacks],
+                            backgroundColor: ['#2e9d69', '#e65c5c']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            </script>
+
+            <!-- Bar Chart -->
+            <div class="chart-box">
+                <h2>Attack Types Analysis</h2>
+                <canvas id="attackChart"></canvas>
+            </div>
+
+            <script>
+                const attackLabels = {{ attack_counts.keys() | list | tojson }};
+                const attackValues = {{ attack_counts.values() | list | tojson }};
+
+                new Chart(document.getElementById('attackChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: attackLabels,
+                        datasets: [{
+                            label: 'Number of Records',
+                            data: attackValues,
+                            backgroundColor: '#e67e22',
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Number of Records'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Attack Types'
+                                }
+                            }
+                        }
+                    }
+                });
+            </script>
+            <div class="download-box">
+    <a href="/download" class="download-btn">
+        Download Predictions CSV
+    </a>
+</div>
+
+            <h2>Prediction Details</h2>
+
+            <table>
+                <tr>
+                    <th>Record Number</th>
+                    <th>Predicted Traffic</th>
+                </tr>
+
+                {% for result in results %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ result }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            {% if total > 100 %}
+            <p>Showing first 100 predictions out of {{ total }} records.</p>
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Chart.js library: include only once -->
+   
+
+</body>
+</html>
